@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Star Motors - Agendamento</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f0f0f;
+  color: #fff;
+}
+header {
+  background: linear-gradient(90deg,#ffcc00,#ff9900);
+  padding: 20px;
+  text-align: center;
+  color:#000;
+}
+.container {
+  max-width: 900px;
+  margin:auto;
+  padding:20px;
+}
+.card {
+  background:#1c1c1c;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+h2 { color:#ffcc00; }
+input,select,textarea,button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+}
+button {
+  background:#ffcc00;
+  font-weight:bold;
+  cursor:pointer;
+}
+.hidden { display:none; }
+.pedido {
+  background:#111;
+  padding:12px;
+  border-radius:8px;
+  margin-top:10px;
+  font-size:14px;
+}
+.whatsapp {
+  text-align:center;
+  background:#111;
+  padding:20px;
+  border-radius:12px;
+}
+.whatsapp a {
+  display:inline-block;
+  margin-top:10px;
+  background:#25d366;
+  color:#000;
+  padding:12px 20px;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:bold;
+}
+footer {
+  text-align:center;
+  padding:15px;
+  background:#111;
+  color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⭐ STAR MOTORS ⭐</h1>
+<p>Agendamento de Serviços</p>
+</header>
+
+<div class="container">
+
+<!-- AGENDAMENTO -->
+<div class="card">
+<h2>📅 Agendar Serviço</h2>
+<input id="nome" placeholder="Nome">
+<input id="telefone" placeholder="Telefone">
+
+<select id="produto">
+<option value="">Selecione o serviço</option>
+<option>Troca de óleo</option>
+<option>Alinhamento</option>
+<option>Balanceamento</option>
+<option>Cambagem</option>
+<option>Correia dentada</option>
+<option>Outro</option>
+</select>
+
+<label>Data</label>
+<input type="date" id="data">
+
+<label>Horário</label>
+<input type="time" id="hora">
+
+<textarea id="obs" placeholder="Observações"></textarea>
+
+<button onclick="enviarPedido()">Agendar</button>
+</div>
+
+<!-- LOGIN ADMIN -->
+<div class="card">
+<h2>🔐 Área do Dono</h2>
+<input type="password" id="senha" placeholder="Senha do admin">
+<button onclick="login()">Entrar</button>
+</div>
+
+<!-- PAINEL ADMIN -->
+<div class="card hidden" id="painelAdmin">
+<h2>📋 Agendamentos</h2>
+<div id="listaPedidos"></div>
+<button onclick="limparPedidos()">🗑️ Limpar Tudo</button>
+<button onclick="logout()">🚪 Sair</button>
+</div>
+
+<!-- WHATSAPP -->
+<div class="card whatsapp">
+<p><b>Caso não consiga fazer o pedido aqui, chame no WhatsApp</b></p>
+<a href="https://wa.me/553191912411" target="_blank">Chamar no WhatsApp</a>
+</div>
+
+</div>
+
+<footer>© 2026 - Star Motors</footer>
+
+<script>
+const SENHA_ADMIN = "946782";
+const DURACAO = 50;
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+function salvar() {
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+}
+
+function enviarPedido() {
+  const nome = document.getElementById("nome").value;
+  const tel = document.getElementById("telefone").value;
+  const prod = document.getElementById("produto").value;
+  const data = document.getElementById("data").value;
+  const hora = document.getElementById("hora").value;
+  const obs = document.getElementById("obs").value;
+
+  if (!nome || !tel || !prod || !data || !hora) {
+    alert("Preencha tudo!");
+    return;
+  }
+
+  const novo = new Date(`${data}T${hora}`);
+  for (let p of pedidos) {
+    if (p.data === data) {
+      const existente = new Date(`${p.data}T${p.hora}`);
+      if (Math.abs((novo - existente) / 60000) < DURACAO) {
+        alert("Horário ocupado. Escolha outro (+50min).");
+        return;
+      }
+    }
+  }
+
+  pedidos.push({
+    id: Date.now(),
+    nome, tel, prod
